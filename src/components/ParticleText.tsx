@@ -40,10 +40,14 @@ export default function ParticleText({
     let rect = el.getBoundingClientRect();
     const m = { x: -1e6, y: -1e6, px: -1e6, py: -1e6, active: false, lastMove: 0 };
 
+    let built = false;
     const build = (assemble: boolean) => {
       dpr = Math.min(devicePixelRatio || 1, 1.5);
       const w = el.clientWidth;
       const h = el.clientHeight;
+      // not laid out yet (0px box): nothing to sample; the ResizeObserver retries once it has a size
+      if (w < 1 || h < 1) return;
+      built = true;
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
       c.style.width = `${w}px`;
@@ -209,7 +213,7 @@ export default function ParticleText({
     io.observe(el);
     let lastW = el.clientWidth;
     const ro = new ResizeObserver(() => {
-      if (!started || Math.abs(el.clientWidth - lastW) < 2) return;
+      if (!started || (built && Math.abs(el.clientWidth - lastW) < 2)) return;
       lastW = el.clientWidth;
       rect = el.getBoundingClientRect();
       build(false);
