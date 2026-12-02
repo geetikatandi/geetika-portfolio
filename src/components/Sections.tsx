@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, animate, motion, useInView, useScroll, useTransform } from "motion/react";
+import { animate, motion, useInView, useScroll, useTransform } from "motion/react";
 import { site, type Piece } from "@/content";
 import { Flower, RingText } from "./Ornaments";
 import Button from "./Button";
@@ -232,7 +232,7 @@ export function Work() {
 
       {/* concave wall: centre card sits back (smaller, lower), outer cards come forward and turn in */}
       <div
-        className="relative mt-10 h-[124vw] touch-pan-y [perspective:1400px] md:h-[52vw] lg:h-[34vw]"
+        className="relative mt-10 h-[104vw] touch-pan-y [perspective:1400px] md:h-[52vw] lg:h-[34vw]"
         onPointerDown={(e) => (startX.current = e.clientX)}
         onPointerUp={(e) => {
           if (startX.current === null) return;
@@ -252,7 +252,7 @@ export function Work() {
               key={p.title}
               onClick={() => setI(j)}
               aria-label={p.title}
-              className={`absolute left-1/2 top-1/2 aspect-[3/4] h-[78%] origin-center outline-offset-4 ${d === 0 ? "cursor-default" : "cursor-pointer [&>div]:transition-[filter] [&>div]:duration-300 hover:[&>div]:brightness-110"}`}
+              className={`absolute left-1/2 top-1/2 aspect-[3/4] h-[68%] origin-center md:h-[78%] outline-offset-4 ${d === 0 ? "cursor-default" : "cursor-pointer [&>div]:transition-[filter] [&>div]:duration-300 hover:[&>div]:brightness-110"}`}
               animate={{
                 x: `calc(-50% + ${d * 112}%)`,
                 y: `calc(-50% + ${ad === 0 ? 8 : -ad * 2}%)`,
@@ -290,127 +290,76 @@ export function Work() {
   );
 }
 
-/* ---------- Case studies: ring stamped over a giant client name (same move as the hero), magazine-style pagination ---------- */
-export function CaseStudy() {
-  const list = site.caseStudies;
-  const n = list.length;
-  const [k, setK] = useState(0);
-  const c = list[k];
+/* ---------- Case studies: every study on show, staggered photo cards; hover (or tap) wipes in the original ---------- */
+function CaseCard({ c, i }: { c: (typeof site.caseStudies)[number]; i: number }) {
+  const [orig, setOrig] = useState(false);
   const [name, place] = c.client.split(", ");
-  const [pos, setPos] = useState(50);
-  const ring = useRef<HTMLDivElement>(null);
-  const seen = useInView(ring, { once: true, amount: 0.6 });
-  const touched = useRef(false);
-  // one gentle sweep when it first comes into view, so people know the image is draggable
-  useEffect(() => {
-    if (!seen || touched.current) return;
-    const a = animate(50, [50, 30, 68, 50], { duration: 2.2, delay: 0.3, ease: "easeInOut", onUpdate: (v) => !touched.current && setPos(v) });
-    return () => a.stop();
-  }, [seen]);
-  const go = (j: number) => {
-    touched.current = true;
-    setK((j + n) % n);
-    setPos(50);
-  };
-  const pad = (x: number) => String(x).padStart(2, "0");
-  const prev = list[(k - 1 + n) % n].client.split(",")[0];
-  const next = list[(k + 1) % n].client.split(",")[0];
-
   return (
-    <section id="case-study" className="overflow-hidden bg-char pb-16 pt-20 text-white md:pb-20 md:pt-28">
-      <div className={`${wrap} flex items-baseline justify-between text-xs font-semibold uppercase tracking-[0.2em]`}>
-        <p className="text-pink">Case studies</p>
-        <p className="tabular-nums text-white/40">
-          {pad(k + 1)} / {pad(n)}
-        </p>
+    <motion.article
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0 }}
+      transition={{ duration: 0.9, delay: i * 0.1, ease }}
+      className={`group w-[72vw] shrink-0 snap-center md:w-[44vw] lg:w-auto ${i === 1 ? "lg:mt-24" : ""}`}
+    >
+      <button
+        onClick={() => setOrig((o) => !o)}
+        onMouseLeave={() => setOrig(false)}
+        aria-label={`${orig ? "Show finished version" : "Show original photo"}: ${c.client}`}
+        className="relative block aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] bg-ink"
+      >
+        <Image src={c.after} alt={`${c.client}, finished`} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
+        <div
+          className={`absolute inset-0 transition-[clip-path] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[clip-path:inset(0_0_0_0)] ${orig ? "[clip-path:inset(0_0_0_0)]" : "[clip-path:inset(0_100%_0_0)]"}`}
+        >
+          <Image src={c.before} alt={`${c.client}, original phone photo`} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover" />
+        </div>
+        <span className="absolute bottom-4 left-4 rounded-full bg-char/70 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
+          <span className={`group-hover:hidden ${orig ? "hidden" : ""}`}>Finished</span>
+          <span className={`hidden group-hover:inline ${orig ? "!inline" : ""}`}>Original</span>
+        </span>
+      </button>
+      <div className="mt-5 flex items-baseline justify-between gap-4">
+        <h3 className="font-cond text-3xl uppercase leading-none md:text-4xl">{name}</h3>
+        <p className="shrink-0 text-xs uppercase tracking-[0.18em] text-white/40">{place}</p>
       </div>
+      <p className="mt-2 max-w-sm font-serif text-xl italic leading-snug text-white/70">{c.teaser}</p>
+    </motion.article>
+  );
+}
 
-      {/* the word sits behind; the ring is a dark stamp in front of it, like the hero portrait */}
-      <div className="mt-6 flex flex-col items-center md:mt-8" style={{ fontSize: `min(22vw, ${190 / name.length}vw)` }}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.h2
-            key={k}
-            initial={{ opacity: 0, y: "0.15em" }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: "-0.1em" }}
-            transition={{ duration: 0.5, ease }}
-            className="font-cond whitespace-nowrap px-[2vw] text-center uppercase leading-[0.8]"
-          >
-            {name}
+export function CaseStudy() {
+  return (
+    <section id="case-study" className="overflow-hidden bg-char py-24 text-white md:py-32">
+      <div className={wrap}>
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <motion.h2 {...reveal} className="font-cond text-[17vw] uppercase leading-[0.85] md:text-[8.4vw]">
+            Case
+            <br />
+            studies
           </motion.h2>
-        </AnimatePresence>
-        <div ref={ring} className="relative z-10 aspect-square w-[82vw] rounded-full bg-char md:w-[48vw] lg:w-[min(28vw,30rem)]" style={{ marginTop: "-0.46em" }}>
-          <RingText text={site.caseRing} className="absolute inset-0" textClass="fill-white font-cond text-[15.5px] uppercase tracking-[0.06em]" />
-          <div className="absolute inset-[18%] select-none overflow-hidden rounded-full bg-ink">
-            <AnimatePresence initial={false}>
-              <motion.div key={k} initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8, ease }} className="absolute inset-0">
-                <Image src={c.after} alt={`After: ${c.client}`} fill sizes="(min-width: 1024px) 24rem, 60vw" className="object-cover" />
-                <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-                  <Image src={c.before} alt={`Before: ${c.client}`} fill sizes="(min-width: 1024px) 24rem, 60vw" className="object-cover" />
-                </div>
-              </motion.div>
-            </AnimatePresence>
-            <span aria-hidden className="pointer-events-none absolute inset-y-0 w-0.5 bg-white" style={{ left: `${pos}%` }}>
-              <span className="absolute top-1/2 grid size-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-pink text-ink">
-                <svg width="16" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 1L1 5l4 4M13 1l4 4-4 4" /></svg>
-              </span>
+          <motion.div {...reveal} className="flex flex-col gap-5 md:items-end md:pb-3 md:text-right">
+            <p className="max-w-xs text-white/55">Real photos from real businesses, and what they became. Hover a photo to see the original.</p>
+            <Button href="#contact">Want something similar?</Button>
+          </motion.div>
+        </div>
+      </div>
+
+      <div className="relative mx-auto mt-14 max-w-[84rem] md:mt-20">
+        <div className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:px-10 lg:grid lg:grid-cols-3 lg:gap-8 lg:overflow-visible lg:pb-0">
+          {site.caseStudies.map((c, i) => (
+            <CaseCard key={c.client} c={c} i={i} />
+          ))}
+        </div>
+        {/* the ring badge sits over the corner of the middle card, like the reference's stamped ornaments */}
+        <div aria-hidden className="pointer-events-none absolute left-[calc(50%+9vw)] top-6 hidden size-32 -translate-x-1/2 lg:block xl:left-[calc(50%+8rem)]">
+          <RingText text={site.caseRing} className="size-full rounded-full bg-pink" textClass="fill-ink text-[10.5px] font-semibold uppercase tracking-[0.1em]">
+            <span className="grid size-[40%] place-items-center rounded-full bg-ink">
+              <Flower className="size-1/2 text-pink" />
             </span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={pos}
-              onPointerDown={() => (touched.current = true)}
-              onChange={(e) => {
-                touched.current = true;
-                setPos(+e.target.value);
-              }}
-              aria-label="Drag to compare the original photo and the finished version"
-              className="absolute inset-0 size-full cursor-ew-resize opacity-0"
-            />
-          </div>
+          </RingText>
         </div>
       </div>
-
-      <div className={`${wrap} mt-8 grid items-center gap-6 text-center md:mt-10 lg:grid-cols-[1fr_1.6fr_1fr] lg:text-left`}>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">
-          {place} <span className="text-white/20">·</span> drag to compare
-        </p>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p
-            key={k}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.45, ease }}
-            className="mx-auto max-w-xl text-center font-serif text-[1.65rem] italic leading-snug text-white/85 md:text-[2rem]"
-          >
-            {c.teaser}
-          </motion.p>
-        </AnimatePresence>
-        <div className="flex justify-center lg:justify-end">
-          <Button href="#contact">Want something similar?</Button>
-        </div>
-      </div>
-
-      {n > 1 && (
-        <div className={`${wrap} mt-14 md:mt-16`}>
-          <div className="flex items-end justify-between gap-6 border-t border-white/10 pt-6">
-            <button onClick={() => go(k - 1)} className="group text-left">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">← Previous</span>
-              <span className="font-cond mt-1 block text-2xl uppercase text-white/60 transition-[color,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-1 group-hover:text-pink md:text-4xl">
-                {prev}
-              </span>
-            </button>
-            <button onClick={() => go(k + 1)} className="group text-right">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-white/35">Next case →</span>
-              <span className="font-cond mt-1 block text-2xl uppercase text-white/60 transition-[color,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-hover:text-pink md:text-4xl">
-                {next}
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
@@ -431,17 +380,15 @@ export function Services() {
           </motion.p>
         </div>
 
-        <ol className="mt-14 grid gap-6 border-y border-ink/10 py-8 sm:grid-cols-2 lg:grid-cols-4">
-          {site.process.map((p, i) => (
-            <motion.li key={p.title} {...reveal} transition={{ ...reveal.transition, delay: i * 0.06 }} className="flex gap-3">
-              <span className="font-cond text-3xl text-pink">0{i + 1}</span>
-              <div>
-                <p className="font-bold uppercase">{p.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-ink/60">{p.text}</p>
-              </div>
-            </motion.li>
+        <motion.p {...reveal} className="mt-16 max-w-5xl font-serif text-[8.5vw] italic leading-[1.12] text-ink/45 md:mt-20 md:text-[3.6vw]">
+          {site.process.map(([lead, verb, tail]) => (
+            <span key={verb}>
+              {lead}
+              <span className="font-cond not-italic uppercase text-ink">{verb}</span>
+              {tail}
+            </span>
           ))}
-        </ol>
+        </motion.p>
 
         <p className="mt-10 text-xs font-semibold uppercase tracking-[0.2em] text-ink/40 lg:hidden">Swipe to compare →</p>
         <div className="-mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 [scrollbar-width:none] md:-mx-10 md:px-10 lg:mx-0 lg:mt-10 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
@@ -449,16 +396,17 @@ export function Services() {
             <motion.article
               key={s.name}
               {...reveal}
+              viewport={{ once: true, amount: 0 }}
               transition={{ ...reveal.transition, delay: i * 0.08 }}
               whileHover={{ y: -6 }}
-              className={`flex w-[82vw] shrink-0 snap-center flex-col rounded-3xl p-7 md:w-[46vw] md:p-8 lg:w-auto ${i === 1 ? "bg-pink" : "bg-ink/[0.04]"}`}
+              className={`flex w-[74vw] shrink-0 snap-center flex-col rounded-3xl p-7 md:w-[46vw] md:p-8 lg:w-auto ${i === 1 ? "bg-pink" : "bg-ink/[0.04]"}`}
             >
               <Flower className={`size-8 ${i === 1 ? "text-ink" : "text-pink"}`} />
               <h3 className="font-cond mt-6 text-3xl uppercase">{s.name}</h3>
               <p className="mt-2 text-ink/70">{s.line}</p>
-              <ul className="mt-6 space-y-2 text-sm">
+              <ul className="mt-6 space-y-1.5 text-sm text-ink/80">
                 {s.includes.map((x) => (
-                  <li key={x} className="border-t border-ink/10 pt-2">
+                  <li key={x}>
                     {x}
                   </li>
                 ))}
@@ -511,8 +459,18 @@ function Bloom({ q, pink, className = "" }: { q: (typeof site.testimonials)[numb
 export function Testimonials() {
   const [a, b, c] = site.testimonials;
   return (
-    <section className="overflow-hidden bg-white pb-24 pt-16 text-ink md:pb-32 md:pt-24">
-      <div className={`${wrap} relative flex flex-col items-center`}>
+    <section className="overflow-hidden bg-white pb-20 pt-2 text-ink md:pb-32 md:pt-6">
+      <div className="md:hidden">
+        <motion.h2 {...reveal} className="font-cond px-5 text-center text-[15.5vw] uppercase leading-[0.85]">
+          Testimonials
+        </motion.h2>
+        <div className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[18vw] pb-6 [scrollbar-width:none]">
+          {site.testimonials.map((q, i) => (
+            <Bloom key={q.name} q={q} pink={i === 1} className="shrink-0 snap-center" />
+          ))}
+        </div>
+      </div>
+      <div className={`${wrap} relative hidden flex-col items-center md:flex`}>
         <Bloom q={a} className="z-10 -rotate-3 lg:rotate-0" />
         <motion.h2 {...reveal} className="font-cond relative z-20 -mt-6 text-center text-[19vw] uppercase leading-[0.85] md:-mt-10 lg:z-auto lg:-mt-16 lg:text-[13.5vw]">
           Testimonials
@@ -530,19 +488,19 @@ export function Testimonials() {
 export function Footer() {
   return (
     <footer id="contact" className="relative isolate overflow-hidden bg-black text-white">
-      <div className={`${wrap} relative z-20 flex flex-wrap items-center justify-between gap-6 pt-16 md:pt-20`}>
+      <div className={`${wrap} relative z-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-16 md:pt-20`}>
         <motion.p {...reveal} className="font-cond text-5xl uppercase text-pink md:text-7xl">
           Have something
         </motion.p>
-        <Logo className="order-first md:order-none" />
+        <Logo className="order-first mb-5 w-full md:order-none md:mb-0 md:w-auto" />
         <motion.p {...reveal} className="font-cond text-5xl uppercase text-pink md:text-7xl">
           to make?
         </motion.p>
       </div>
 
       {/* portrait stands on the footer's bottom edge */}
-      <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 z-0 hidden h-[40vw] w-[32vw] -translate-x-1/2 md:block">
-        <Image src={site.footerImage} alt="" fill sizes="32vw" className="object-contain object-bottom" />
+      <div aria-hidden className="pointer-events-none absolute bottom-0 left-[53%] z-0 hidden h-[52vw] w-[41.6vw] -translate-x-1/2 md:block">
+        <Image src={site.footerImage} alt="" fill sizes="42vw" className="object-contain object-bottom" />
       </div>
       <div aria-hidden className="pointer-events-none absolute bottom-0 right-[-8vw] z-0 h-[96vw] w-[70vw] md:hidden">
         <Image src={site.footerImage} alt="" fill sizes="70vw" className="object-contain object-bottom" />

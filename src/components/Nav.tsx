@@ -104,18 +104,26 @@ export default function Nav() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <Button href="#contact" size="sm">
+            <Button href="#contact" size="sm" className="max-md:hidden">
               Work with me
             </Button>
             <button
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="grid size-11 place-items-center rounded-full border border-white/25 transition-colors hover:border-pink md:hidden"
+              className="flex h-11 items-center gap-2.5 pl-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:text-pink md:hidden"
             >
-              <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.6">
-                <motion.path animate={{ d: open ? "M3 1l12 10" : "M1 2h16" }} transition={{ duration: 0.3 }} />
-                <motion.path animate={{ d: open ? "M3 11L15 1" : "M5 10h12" }} transition={{ duration: 0.3 }} />
+              <span className="relative block h-4 w-[3.4rem] overflow-hidden text-right">
+                <motion.span className="absolute right-0 block" animate={{ y: open ? "-100%" : "0%" }} transition={{ duration: 0.4, ease }}>
+                  Menu
+                </motion.span>
+                <motion.span className="absolute right-0 block" initial={{ y: "100%" }} animate={{ y: open ? "0%" : "100%" }} transition={{ duration: 0.4, ease }}>
+                  Close
+                </motion.span>
+              </span>
+              <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                <motion.path animate={{ d: open ? "M3 1l12 10" : "M1 3h16" }} transition={{ duration: 0.3 }} />
+                <motion.path animate={{ d: open ? "M3 11L15 1" : "M7 9h10" }} transition={{ duration: 0.3 }} />
               </svg>
             </button>
           </div>
@@ -155,11 +163,23 @@ export default function Nav() {
                 </motion.a>
               ))}
             </nav>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="text-white/60">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="flex flex-col items-start gap-6 text-white/60">
+              <Button
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpen(false);
+                  setTimeout(() => (lenis ? lenis.scrollTo("#contact", { offset: -70 }) : document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })), 80);
+                }}
+              >
+                Work with me
+              </Button>
+              <div>
               <p>{site.role}</p>
               <a href={`mailto:${site.email}`} className="mt-1 block text-white">
                 {site.email}
               </a>
+              </div>
             </motion.div>
           </motion.div>
         )}

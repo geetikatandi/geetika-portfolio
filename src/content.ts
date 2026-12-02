@@ -22,8 +22,9 @@ export const site = {
   instagram: "https://instagram.com", // PLACEHOLDER: @handle
   linkedin: "https://linkedin.com", // PLACEHOLDER: /in/handle
   // PLACEHOLDER images (Lorem Picsum / Unsplash). Swap for the final shoot
-  heroImage: "/hero-ph.v3.webp",
-  footerImage: "/footer-ph.v2.webp",
+  heroImage: "/hero-geetika.v2.webp", // tablets + phones
+  heroImageDesktop: "/hero-geetika-desktop.webp",
+  footerImage: "/footer-geetika.webp",
 
   hero: {
     kicker: "Digital Media",
@@ -157,12 +158,13 @@ export const site = {
     },
   ],
 
+  // one sentence, verbs set in the display face
   process: [
-    { title: "Look", text: "I study your page, your competitors and what your customers say about you." },
-    { title: "Plan", text: "A month of content ideas, built around your best dishes, products or moments." },
-    { title: "Make", text: "Posts, reels and AI visuals, made from your real photos and footage." },
-    { title: "Improve", text: "Each month I see what worked and do more of it." },
-  ],
+    ["Each month I ", "look", " at what your customers love, "],
+    ["", "plan", " it around your best dishes and moments, "],
+    ["", "make", " it from your real photos, then "],
+    ["", "improve", " whatever worked."],
+  ] as [string, string, string][],
 
   // Prices from the Foundation Kit (UK ranges). PLACEHOLDER: confirm before launch
   services: [

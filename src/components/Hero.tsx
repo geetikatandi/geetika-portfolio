@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { site } from "@/content";
@@ -7,6 +7,10 @@ import { Flower, RingText } from "./Ornaments";
 import ParticleText from "./ParticleText";
 
 const ease = [0.16, 1, 0.3, 1] as const;
+
+const shared = { alt: `Portrait of ${site.fullName}`, width: 1122, height: 1402, loading: "eager", fetchPriority: "high" } as const;
+const { srcSet: desktopSrc } = getImageProps({ ...shared, src: site.heroImageDesktop, sizes: "50vw" }).props;
+const { props: img } = getImageProps({ ...shared, src: site.heroImage, sizes: "(min-width: 768px) 90vw, 140vw" });
 
 /**
  * Intro choreography (starts only once the portrait has loaded, so nothing pops in out of order):
@@ -53,17 +57,20 @@ export default function Hero() {
         initial={{ opacity: 0, y: 70 }}
         animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 70 }}
         transition={{ duration: 1.25, ease }}
-        className="absolute bottom-0 left-1/2 top-[calc(13%+19vw)] z-10 w-[118vw] -translate-x-1/2 [-webkit-mask-composite:source-in] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_16%,#000_84%,transparent),linear-gradient(to_bottom,transparent,#000_12%)] md:top-[20%] md:w-[60vw] lg:w-[46vw]"
+        className="absolute bottom-0 left-1/2 top-[calc(13%+17vw)] z-10 w-[138vw] -translate-x-1/2 [-webkit-mask-composite:source-in] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_16%,#000_84%,transparent),linear-gradient(to_bottom,transparent,#000_12%)] md:top-[calc(18%+6vw)] md:w-[88vw] lg:top-[20%] lg:w-[46vw]"
       >
-        <Image
-          src={site.heroImage}
-          alt={`Portrait of ${site.fullName}`}
-          fill
-          priority
-          onLoad={() => setReady(true)}
-          sizes="(min-width: 1024px) 50vw, (min-width: 768px) 70vw, 118vw"
-          className="object-contain object-bottom"
-        />
+        {/* art direction: a roomier crop on desktop, the closer one on tablets/phones; each device downloads only its own */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet={desktopSrc} />
+          <img
+            {...img}
+            ref={(el) => {
+              if (el?.complete && el.naturalWidth) setReady(true);
+            }}
+            onLoad={() => setReady(true)}
+            className="absolute inset-0 size-full object-contain object-bottom"
+          />
+        </picture>
       </motion.div>
 
       {/* large screens: one column under the word. Lines stay in the gap, never over text or her */}
