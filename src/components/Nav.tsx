@@ -1,0 +1,169 @@
+"use client";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useLenis } from "lenis/react";
+import { site } from "@/content";
+import { Flower } from "./Ornaments";
+import Button from "./Button";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+export const nav = [
+  ["Work", "#work"],
+  ["Services", "#services"],
+  ["About", "#about"],
+  ["Contact", "#contact"],
+];
+
+export function Logo({ className = "" }: { className?: string }) {
+  return (
+    <a href="#top" className={`group flex items-center gap-2 ${className}`}>
+      <Flower className="size-7 text-pink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[72deg]" />
+      <span className="font-cond text-2xl uppercase tracking-wide">{site.name}</span>
+    </a>
+  );
+}
+
+/**
+ * Fixed header. Transparent over the hero; once you scroll past it, it becomes a solid bar
+ * that hides while scrolling down and returns on scroll up. Phones get a full-screen menu.
+ */
+export default function Nav() {
+  const [solid, setSolid] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
+  const lenis = useLenis();
+
+  const [active, setActive] = useState("");
+
+  // deliberate hide/show: only after a sustained scroll in one direction, never on jitter
+  useEffect(() => {
+    let last = window.scrollY;
+    let travel = 0;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - last;
+      last = y;
+      setSolid(y > window.innerHeight * 0.85);
+      if (y < window.innerHeight * 0.6) {
+        setHidden(false);
+        travel = 0;
+        return;
+      }
+      travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+      if (travel > 90) setHidden(true);
+      if (travel < -24) setHidden(false);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // which section is on screen
+  useEffect(() => {
+    const ids = nav.map(([, h]) => h.slice(1));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive("#" + e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (open) lenis?.stop();
+    else lenis?.start();
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, lenis]);
+
+  return (
+    <>
+      <motion.header
+        initial={{ y: "-100%", opacity: 0 }}
+        animate={{ y: hidden && !open ? "-110%" : "0%", opacity: 1 }}
+        transition={{ duration: 0.6, ease }}
+        className={`fixed inset-x-0 top-0 z-50 text-white transition-[background-color,backdrop-filter,border-color] duration-500 ${
+          solid && !open ? "border-b border-white/10 bg-char/85 backdrop-blur-md" : "border-b border-transparent"
+        }`}
+      >
+        <div className={`flex items-center justify-between px-5 transition-[padding] duration-500 md:px-10 ${solid ? "py-3.5" : "py-5 md:py-7"}`}>
+          <Logo />
+          <nav className="hidden gap-10 text-[15px] uppercase md:flex">
+            {nav.map(([l, href]) => (
+              <a key={href} href={href} className={`group relative transition-colors duration-300 hover:text-pink ${active === href ? "text-pink" : ""}`}>
+                {l}
+                <span
+                  className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-pink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${active === href ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
+                />
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-3">
+            <Button href="#contact" size="sm">
+              Work with me
+            </Button>
+            <button
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              className="grid size-11 place-items-center rounded-full border border-white/25 transition-colors hover:border-pink md:hidden"
+            >
+              <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <motion.path animate={{ d: open ? "M3 1l12 10" : "M1 2h16" }} transition={{ duration: 0.3 }} />
+                <motion.path animate={{ d: open ? "M3 11L15 1" : "M5 10h12" }} transition={{ duration: 0.3 }} />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ clipPath: "circle(0% at 92% 40px)" }}
+            animate={{ clipPath: "circle(150% at 92% 40px)" }}
+            exit={{ clipPath: "circle(0% at 92% 40px)" }}
+            transition={{ duration: 0.6, ease }}
+            data-menu className="fixed inset-0 z-40 flex flex-col justify-between bg-char px-5 pb-10 pt-28 text-white md:hidden"
+          >
+            <nav className="flex flex-col gap-2">
+              {nav.map(([l, href], i) => (
+                <motion.a
+                  key={href}
+                  href={href}
+                  onClick={(e) => {
+                    // close first (unlocks scrolling), then glide to the section
+                    e.preventDefault();
+                    setOpen(false);
+                    setTimeout(() => {
+                      if (lenis) lenis.scrollTo(href, { offset: -70 });
+                      else document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+                    }, 80);
+                  }}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.15 + i * 0.06, ease }}
+                  className="font-cond flex items-center justify-between border-b border-white/10 py-3 text-6xl uppercase"
+                >
+                  {l}
+                  <Flower className="size-6 text-pink" />
+                </motion.a>
+              ))}
+            </nav>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="text-white/60">
+              <p>{site.role}</p>
+              <a href={`mailto:${site.email}`} className="mt-1 block text-white">
+                {site.email}
+              </a>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

@@ -1,26 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-char: #1f1f1c;
+  --color-ink: #111110;
+  --color-pink: #e3b5b5;
+  --color-sun: #f7c93a;
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-instrument);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-char);
 }
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-pink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+html {
+  scroll-padding-top: 80px;
+}
+::selection {
+  background: var(--color-pink);
+  color: var(--color-ink);
+}
+
+/* condensed bold headings (Archivo, narrow width) */
+.font-cond {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 700;
+  font-stretch: 68%;
+  font-variation-settings: "wdth" 68;
+  letter-spacing: -0.01em;
+}
+
+/* display word: Helvetica-style bold, slightly narrow and tight (Archivo at 86% width) */
+.font-grunge {
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-weight: 830;
+  font-stretch: 86%;
+  font-variation-settings: "wdth" 86;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }
