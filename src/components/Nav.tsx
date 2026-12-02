@@ -114,7 +114,7 @@ export default function Nav() {
       >
         <div className={`flex items-center justify-between px-5 transition-[padding] duration-500 md:px-10 ${solid ? "py-3.5" : "py-5 md:py-7"}`}>
           <Logo />
-          <nav className="hidden gap-10 text-[15px] uppercase md:flex">
+          <nav className="hidden gap-10 text-[15px] uppercase lg:flex">
             {nav.map(([l, href]) => (
               <Link key={href} href={href} onClick={(e) => go(e, href)} className={`group relative transition-colors duration-300 hover:text-pink ${active === href ? "text-pink" : ""}`}>
                 {l}
@@ -132,7 +132,7 @@ export default function Nav() {
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="flex h-11 items-center gap-2.5 pl-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:text-pink md:hidden"
+              className="flex h-11 items-center gap-2.5 pl-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors hover:text-pink lg:hidden"
             >
               <span className="relative block h-4 w-[3.4rem] overflow-hidden text-right">
                 <motion.span className="absolute right-0 block" animate={{ y: open ? "-100%" : "0%" }} transition={{ duration: 0.4, ease }}>
@@ -158,7 +158,7 @@ export default function Nav() {
             animate={{ clipPath: "circle(150% at 92% 40px)" }}
             exit={{ clipPath: "circle(0% at 92% 40px)" }}
             transition={{ duration: 0.6, ease }}
-            data-menu className="fixed inset-0 z-40 flex flex-col justify-between bg-char px-5 pb-10 pt-28 text-white md:hidden"
+            data-menu className="fixed inset-0 z-40 flex flex-col justify-between bg-char px-5 pb-10 pt-28 text-white md:px-10 lg:hidden"
           >
             <nav className="flex flex-col gap-2">
               {nav.map(([l, href], i) => (

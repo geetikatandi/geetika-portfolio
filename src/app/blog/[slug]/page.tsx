@@ -9,6 +9,7 @@ import remarkDirective from "remark-directive";
 import remarkBlocks from "@/lib/remarkBlocks";
 import { fmtDate, getPost, getPosts, meta, slugify } from "@/lib/posts";
 import { site } from "@/content";
+import { abs, person } from "@/lib/seo";
 import { PostRow } from "@/components/Blog";
 import { ReadingProgress, Share, Toc } from "@/components/BlogUI";
 import { Flower } from "@/components/Ornaments";
@@ -28,15 +29,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical: `/blog/${p.slug}` },
     openGraph: {
       type: "article",
+      url: `/blog/${p.slug}`,
       title: p.seoTitle,
       description: p.excerpt,
-      images: [p.image],
       publishedTime: p.date,
       modifiedTime: p.updated ?? p.date,
       authors: [site.fullName],
       tags: p.tags,
     },
-    twitter: { card: "summary_large_image", title: p.seoTitle, description: p.excerpt, images: [p.image] },
+    twitter: { card: "summary_large_image", title: p.seoTitle, description: p.excerpt },
   };
 }
 
@@ -165,12 +166,17 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
       "@type": "BlogPosting",
       headline: p.title,
       description: p.excerpt,
-      image: p.image,
+      image: abs(p.image),
       datePublished: p.date,
       dateModified: p.updated ?? p.date,
-      author: { "@type": "Person", name: site.fullName, jobTitle: site.role },
+      author: { "@id": person["@id"], "@type": "Person", name: site.fullName, url: abs("/") },
+      publisher: { "@id": person["@id"] },
+      isPartOf: { "@id": abs("/blog#blog") },
+      articleSection: p.category,
       keywords: p.tags.join(", "),
-      mainEntityOfPage: `/blog/${p.slug}`,
+      wordCount: p.body.split(/\s+/).filter(Boolean).length,
+      inLanguage: "en-GB",
+      mainEntityOfPage: abs(`/blog/${p.slug}`),
     },
     p.faq.length
       ? {
@@ -183,17 +189,17 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-        { "@type": "ListItem", position: 2, name: "Blog", item: "/blog" },
-        { "@type": "ListItem", position: 3, name: p.title },
+        { "@type": "ListItem", position: 1, name: "Home", item: abs("/") },
+        { "@type": "ListItem", position: 2, name: "Blog", item: abs("/blog") },
+        { "@type": "ListItem", position: 3, name: p.title, item: abs(`/blog/${p.slug}`) },
       ],
     },
-  ].filter(Boolean);
+  ].filter((n): n is NonNullable<typeof n> => n !== null);
 
   return (
-    <main>
+    <main id="main">
       <ReadingProgress />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLd.map(({ "@context": _c, ...n }) => n) }).replace(/</g, "\\u003c") }} />
 
       <header className="bg-char pb-[24vw] pt-32 text-white md:pb-[13vw] md:pt-40">
         <div className="mx-auto max-w-[84rem] px-5 md:px-10">
@@ -213,7 +219,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/55">
             <span className="flex items-center gap-3">
               <span className="relative size-10 overflow-hidden rounded-full bg-pink">
-                <Image src={site.footerImage} alt="" fill sizes="40px" className="object-cover object-top" />
+                <Image src={site.heroImage} alt={""} fill sizes="80px" className="origin-[50%_52%] scale-[2.2] object-cover object-center" />
               </span>
               <span>
                 By <span className="text-white">{site.fullName}</span>
@@ -297,7 +303,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
               {/* sign-off */}
               <div className="mt-14 flex items-start gap-5 border-t border-ink/10 pt-8">
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-pink">
-                  <Image src={site.footerImage} alt={site.fullName} fill sizes="64px" className="object-cover object-top" />
+                  <Image src={site.heroImage} alt={site.fullName} fill sizes="128px" className="origin-[50%_52%] scale-[2.2] object-cover object-center" />
                 </span>
                 <div>
                   <p className="font-cond text-2xl uppercase leading-none">{site.fullName}</p>

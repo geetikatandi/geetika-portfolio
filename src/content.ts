@@ -26,9 +26,9 @@ export const site = {
   callLink: "https://cal.com", // PLACEHOLDER: Calendly / Cal.com link for a free 20-minute call
   availability: "Booking new projects from January", // PLACEHOLDER: keep current
   // PLACEHOLDER images (Lorem Picsum / Unsplash). Swap for the final shoot
-  heroImage: "/hero-geetika.v2.webp", // tablets + phones
-  heroImageDesktop: "/hero-geetika-desktop.webp",
-  footerImage: "/footer-geetika.webp",
+  heroImage: "/hero-geetika.v3.webp", // tablets + phones
+  heroImageDesktop: "/hero-geetika.v3.webp",
+  footerImage: "/footer-geetika.v2.webp",
 
   hero: {
     kicker: "Digital Media",

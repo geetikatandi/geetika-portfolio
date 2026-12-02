@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { site } from "@/content";
 import ContactForm from "@/components/ContactForm";
+import { abs, ld, person } from "@/lib/seo";
 import { toolLogos } from "@/components/toolLogos";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: "Tell me about your business and what you need help with: social media, ads, SEO, websites, AI or automation. I reply within one working day.",
+  alternates: { canonical: "/contact" },
+  openGraph: { url: "/contact", title: `Contact · ${site.fullName}`, description: "Tell me about your business. I reply within one working day." },
 };
 
 // PLACEHOLDER: answers to confirm with Geetika
@@ -26,7 +29,17 @@ const socials = [
 
 export default function ContactPage() {
   return (
-    <main>
+    <main id="main">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={ld({
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "ContactPage", url: abs("/contact"), name: `Contact ${site.fullName}`, about: { "@id": person["@id"] }, mainEntity: { "@id": person["@id"] } },
+            { "@type": "FAQPage", mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+          ],
+        })}
+      />
       <section className="bg-char pb-20 pt-36 text-white md:pb-28 md:pt-44">
         <div className="mx-auto grid max-w-[84rem] grid-cols-1 gap-14 px-5 md:px-10 lg:grid-cols-[1fr_0.9fr] lg:items-end lg:gap-20">
           <div>

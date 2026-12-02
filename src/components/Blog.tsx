@@ -77,7 +77,7 @@ export function BlogIndex({ posts }: { posts: Post[] }) {
             <div className="hidden rounded-[1.5rem] bg-[#f7f4f1] p-6 lg:block">
               <div className="flex items-center gap-3">
                 <span className="relative size-12 overflow-hidden rounded-full bg-pink">
-                  <Image src={site.footerImage} alt="" fill sizes="48px" className="object-cover object-top" />
+                  <Image src={site.heroImage} alt={""} fill sizes="96px" className="origin-[50%_52%] scale-[2.2] object-cover object-center" />
                 </span>
                 <p className="font-cond text-xl uppercase leading-none">{site.fullName}</p>
               </div>

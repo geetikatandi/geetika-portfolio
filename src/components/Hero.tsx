@@ -8,7 +8,7 @@ import ParticleText from "./ParticleText";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-const shared = { alt: `Portrait of ${site.fullName}`, width: 1122, height: 1402, loading: "eager", fetchPriority: "high" } as const;
+const shared = { alt: `Portrait of ${site.fullName}`, width: 1122, height: 1272, loading: "eager", fetchPriority: "high" } as const;
 const { srcSet: desktopSrc } = getImageProps({ ...shared, src: site.heroImageDesktop, sizes: "50vw" }).props;
 const { props: img } = getImageProps({ ...shared, src: site.heroImage, sizes: "(min-width: 768px) 90vw, 140vw" });
 
@@ -57,7 +57,7 @@ export default function Hero() {
         initial={{ opacity: 0, y: 70 }}
         animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 70 }}
         transition={{ duration: 1.25, ease }}
-        className="absolute bottom-0 left-1/2 top-[calc(13%+17vw)] z-10 w-[138vw] -translate-x-1/2 [-webkit-mask-composite:source-in] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_16%,#000_84%,transparent),linear-gradient(to_bottom,transparent,#000_12%)] md:top-[calc(18%+6vw)] md:w-[88vw] lg:top-[20%] lg:w-[46vw]"
+        className="absolute bottom-0 left-1/2 top-[calc(13%+3vw)] z-10 w-[138vw] -translate-x-1/2 [-webkit-mask-composite:source-in] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,#000_16%,#000_84%,transparent),linear-gradient(to_bottom,transparent,#000_12%)] md:top-[14%] md:w-[88vw] lg:top-[20%] lg:w-[46vw]"
       >
         {/* art direction: a roomier crop on desktop, the closer one on tablets/phones; each device downloads only its own */}
         <picture>
