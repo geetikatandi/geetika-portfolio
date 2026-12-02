@@ -314,7 +314,7 @@ export function Work() {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
-  const step = narrow ? 100 : 112;
+  const step = narrow ? 97 : 112;
   // remember each card's last offset so a card wrapping round the back jumps instead of sweeping across
   const prevD = useRef<number[]>([]);
   useEffect(() => {
@@ -374,11 +374,13 @@ export function Work() {
               className={`absolute left-1/2 top-1/2 aspect-[3/4] h-[76%] origin-center md:h-[78%] outline-offset-4 ${d === 0 ? "cursor-default" : "cursor-pointer [&>div]:transition-[filter] [&>div]:duration-300 hover:[&>div]:brightness-110"}`}
               animate={{
                 x: `calc(-50% + ${d * step}%)`,
-                y: `calc(-50% + ${ad === 0 ? 8 : -ad * 2}%)`,
-                rotateY: d * 22,
-                scale: 0.92 + ad * 0.07,
-                opacity: ad > 2 ? 0 : 1,
-                zIndex: 10 + ad,
+                // desktop: a curved wall (outer cards come forward and turn in)
+                // phones: a flat deck (current card in front, neighbours smaller and dimmed)
+                y: narrow ? "-50%" : `calc(-50% + ${ad === 0 ? 8 : -ad * 2}%)`,
+                rotateY: narrow ? 0 : d * 22,
+                scale: narrow ? (ad === 0 ? 1 : 0.86) : 0.92 + ad * 0.07,
+                opacity: narrow ? (ad === 0 ? 1 : ad === 1 ? 0.55 : 0) : ad > 2 ? 0 : 1,
+                zIndex: narrow ? 10 - ad : 10 + ad,
               }}
               transition={
                 jump
