@@ -1,10 +1,11 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useInView, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useInView, useScroll, useTransform } from "motion/react";
 import { site, type Piece } from "@/content";
 import { Flower, RingText } from "./Ornaments";
 import Button from "./Button";
+import { toolLogos } from "./toolLogos";
 import { Logo, nav } from "./Nav";
 import ParticleText from "./ParticleText";
 
@@ -31,6 +32,17 @@ export function About() {
           {b.rest} <span className="text-ink">{b.highlight2}</span>
           {b.end}
         </motion.p>
+        <motion.div {...reveal} className="md:col-start-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink">Who I work with</p>
+          <p className="font-cond mt-3 max-w-3xl text-2xl uppercase leading-[1.15] text-ink/30 md:text-3xl">
+            {site.industries.map((x, i) => (
+              <span key={x}>
+                <span className="whitespace-nowrap text-ink transition-colors duration-300 hover:text-pink">{x}</span>
+                {i < site.industries.length - 1 && <span aria-hidden> / </span>}
+              </span>
+            ))}
+          </p>
+        </motion.div>
       </div>
     </section>
   );
@@ -42,13 +54,13 @@ export function Statement() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const up = useTransform(scrollYProgress, [0, 1], [40, -40]);
   const down = useTransform(scrollYProgress, [0, 1], [-20, 30]);
-  const w = site.work;
+  const w = site.statementImages;
   // reference layout: two cards high on the right beside line 2, two low on the left under line 3
   const cards = [
-    { src: w[1].image, cls: "right-[15.5%] top-[30%]", y: down },
-    { src: w[3].image, cls: "right-0 top-[30%]", y: up },
-    { src: w[2].image, cls: "left-0 top-[74%]", y: up },
-    { src: w[0].image, cls: "left-[15.5%] top-[78%]", y: down },
+    { src: w[0], cls: "right-[15.5%] top-[30%]", y: down },
+    { src: w[1], cls: "right-0 top-[30%]", y: up },
+    { src: w[2], cls: "left-0 top-[74%]", y: up },
+    { src: w[3], cls: "left-[15.5%] top-[78%]", y: down },
   ];
   const [l1, l2, l3] = site.statement;
   const line = (t: string, i: number) => (
@@ -59,11 +71,11 @@ export function Statement() {
     </span>
   );
   return (
-    <section ref={ref} className="overflow-hidden bg-white pb-24 text-ink lg:pb-[19vw]">
+    <section ref={ref} className="overflow-hidden bg-white pb-24 pt-20 text-ink md:pt-28 xl:pb-[19vw]">
       <div className={`${wrap} relative`}>
         <h2 className="font-cond relative z-10 text-[15vw] uppercase leading-[0.92] md:text-[8.4vw]">
-          <span className="block lg:pl-[22%]">{line(l1, 0)}</span>
-          <span className="block lg:w-[58%] lg:text-right">
+          <span className="block xl:pl-[22%]">{line(l1, 0)}</span>
+          <span className="block xl:w-[58%] xl:text-right">
             {line(l2, 1)}
             {line(l3, 2)}
           </span>
@@ -77,13 +89,13 @@ export function Statement() {
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.9, delay: 0.3 + i * 0.08, ease }}
-            className={`absolute hidden aspect-[3/4] w-[14%] overflow-hidden rounded-2xl transition-[scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:z-10 hover:-rotate-2 hover:scale-105 lg:block ${c.cls}`}
+            className={`absolute hidden aspect-[3/4] w-[14%] overflow-hidden rounded-2xl transition-[scale,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:z-10 hover:-rotate-2 hover:scale-105 xl:block ${c.cls}`}
           >
             <Image src={c.src} alt="" fill sizes="14vw" className="object-cover" />
           </motion.div>
         ))}
         {/* phones/tablets: prints scattered on a table */}
-        <div aria-hidden className="relative mt-8 h-[92vw] md:h-[58vw] lg:hidden">
+        <div aria-hidden className="relative mt-8 h-[92vw] md:h-[50vw] xl:hidden">
           {[
             { c: cards[2], cls: "left-0 top-[4%] w-[44%] -rotate-6", z: "z-0" },
             { c: cards[1], cls: "right-0 top-0 w-[46%] rotate-[5deg]", z: "z-10" },
@@ -106,68 +118,164 @@ export function Statement() {
   );
 }
 
-/* ---------- Skills: flower stepper ---------- */
-function Count({ to }: { to: number }) {
-  const [n, setN] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
+/* ---------- Skills & expertise: one big block of type; light a word to read what it means ---------- */
+export function Skills() {
+  const list = site.expertise;
+  const [k, setK] = useState(0);
+  const [held, setHeld] = useState(false); // stop cycling once someone interacts
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { amount: 0.5 });
   useEffect(() => {
-    if (!inView) return;
-    const c = animate(n, to, { duration: 0.8, ease, onUpdate: (v) => setN(Math.round(v)) });
-    return () => c.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [to, inView]);
+    if (held || !seen) return;
+    const t = setInterval(() => setK((v) => (v + 1) % list.length), 3800);
+    return () => clearInterval(t);
+  }, [held, seen, list.length]);
+  const x = list[k];
+
   return (
-    <span ref={ref} className="tabular-nums">
-      {n}%
-    </span>
+    <section id="expertise" className="overflow-hidden bg-char py-20 text-white md:py-28">
+      <div className={wrap}>
+        <div className="flex items-baseline justify-between gap-6">
+          <motion.p {...reveal} className="text-xs font-semibold uppercase tracking-[0.2em] text-pink">
+            Skills &amp; expertise
+          </motion.p>
+          <motion.p {...reveal} className="hidden max-w-xs text-right font-serif text-xl italic leading-snug text-white/60 md:block">
+            One person for the whole digital side of your business.
+          </motion.p>
+        </div>
+
+        <div ref={box} onPointerEnter={() => setHeld(true)}>
+          <h2 className="font-cond mt-8 text-center text-[12.5vw] uppercase leading-[0.9] md:mt-12 md:text-[7.2vw]">
+            {list.map((d, i) => (
+              <span key={d.name}>
+                <button
+                  onMouseEnter={() => setK(i)}
+                  onFocus={() => setK(i)}
+                  onClick={() => {
+                    setHeld(true);
+                    setK(i);
+                  }}
+                  aria-pressed={i === k}
+                  className={`uppercase transition-colors duration-500 ${i === k ? "text-white" : "text-white/20 hover:text-white/50"}`}
+                >
+                  {d.name}
+                </button>
+                {i < list.length - 1 && (
+                  <Flower
+                    className={`mx-[0.18em] inline-block size-[0.42em] -translate-y-[0.08em] align-middle text-pink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${i === k ? "rotate-[72deg]" : ""}`}
+                  />
+                )}
+              </span>
+            ))}
+          </h2>
+
+          <div className="mx-auto mt-10 min-h-[13rem] max-w-2xl text-center md:mt-14 md:min-h-[10rem]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={k} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease }}>
+                <p className="font-serif text-2xl italic leading-snug text-white/80 md:text-[1.9rem]">{x.line}</p>
+                <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/40">{x.tools.join("  ·  ")}</p>
+                {"more" in x && x.more && (
+                  <a href={x.more} className="group mt-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-pink">
+                    How I help with this
+                    <span className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-1">↓</span>
+                  </a>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
-export function Skills() {
-  const [i, setI] = useState(0);
-  const s = site.skills[i];
-  const last = site.skills.length - 1;
-  const next = site.skills[(i + 1) % site.skills.length];
+/* ---------- Capabilities: everything she can take on, set like an index page ---------- */
+function CapGroup({ g, i }: { g: (typeof site.capabilities)[number]; i: number }) {
+  const [open, setOpen] = useState(false); // phones: tap to open; large screens: always open
   return (
-    <section className="bg-char text-white">
-      <div className={`${wrap} py-14 md:py-16`}>
-        <motion.h2 {...reveal} className="text-base font-bold uppercase tracking-wide md:text-xl">
-          Skills &amp; expertise
-        </motion.h2>
-        <div className="relative mt-10 flex items-center justify-between md:mt-12">
-          <span aria-hidden className="absolute inset-x-8 top-1/2 h-3 -translate-y-1/2 rounded-full bg-white/[0.07]" />
-          <motion.span
-            aria-hidden
-            className="absolute left-8 top-1/2 h-3 -translate-y-1/2 rounded-full bg-pink"
-            animate={{ width: `calc((100% - 4rem) * ${i / last})` }}
-            transition={{ duration: 0.6, ease }}
-          />
-          {site.skills.map((k, j) => (
-            <button key={k.name} onClick={() => setI(j)} aria-label={k.name} aria-pressed={j === i} className="group relative z-10 grid size-16 place-items-center md:size-28">
-              <span className="pointer-events-none absolute bottom-full mb-1 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink opacity-0 translate-y-1 transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                {k.name}
-              </span>
-              <Flower
-                className={`transition-all duration-500 ${
-                  j === i ? "size-16 text-pink md:size-28" : j < i ? "size-9 text-pink group-hover:scale-110 md:size-14" : "size-9 text-[#4d4646] group-hover:scale-110 group-hover:text-[#6b6060] md:size-14"
-                }`}
-              />
-            </button>
+    <motion.li {...reveal} transition={{ ...reveal.transition, delay: (i % 5) * 0.05 }} className="group">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-start justify-between gap-4 py-4 text-left xl:pointer-events-none xl:py-0">
+        <span>
+          <span className="font-cond flex items-center gap-2.5 text-[2rem] uppercase leading-none xl:text-[1.7rem]">
+            <Flower className="size-4 shrink-0 text-pink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[72deg]" />
+            {g.name}
+          </span>
+          <span className="mt-2 block font-serif text-lg italic leading-snug text-ink/55">{g.when}</span>
+        </span>
+        <span aria-hidden className={`mt-1 text-2xl leading-none text-ink/40 transition-transform duration-300 xl:hidden ${open ? "rotate-45" : ""}`}>
+          +
+        </span>
+      </button>
+      <ul className={`${open ? "block" : "hidden"} space-y-1.5 pb-4 pl-[1.6rem] text-[15px] leading-snug text-ink/75 xl:mt-5 xl:block xl:pb-0 xl:pl-0`}>
+        {g.items.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </motion.li>
+  );
+}
+
+export function Capabilities() {
+  return (
+    <section id="capabilities" className="bg-white py-24 text-ink md:py-32">
+      <div className={wrap}>
+        <div className="grid gap-6 md:grid-cols-[1.4fr_0.6fr] md:items-end">
+          <motion.h2 {...reveal} className="font-cond text-[14vw] uppercase leading-[0.85] md:text-[7.2vw]">
+            What I can take
+            <br />
+            off your plate
+          </motion.h2>
+          <motion.p {...reveal} className="max-w-sm font-serif text-2xl italic leading-snug text-ink/60 md:justify-self-end md:pb-2 md:text-right">
+            Pick one thing or hand over the lot. Most clients start with one and add more as they grow.
+          </motion.p>
+        </div>
+        <ul className="mt-12 grid md:mt-20 md:grid-cols-2 md:gap-x-12 xl:grid-cols-5 xl:gap-x-10 xl:gap-y-16">
+          {site.capabilities.map((g, i) => (
+            <CapGroup key={g.name} g={g} i={i} />
           ))}
-        </div>
+        </ul>
       </div>
-      <div className="border-t border-dashed border-white/15">
-        <div className={`${wrap} grid items-center gap-6 py-12 md:grid-cols-[auto_1fr] md:gap-20 md:py-14`}>
-          <p className="font-cond text-[30vw] leading-[0.8] text-pink md:text-[12rem]">
-            <Count key={s.name} to={s.level} />
-          </p>
-          <motion.div key={s.name} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, ease }}>
-            <p className="font-cond text-4xl uppercase leading-none md:text-6xl">{s.name}</p>
-            <p className="font-cond mt-3 text-2xl uppercase text-white/35 md:text-3xl">{next.name}</p>
-            <p className="mt-4 text-sm text-white/50">{s.detail}</p>
-          </motion.div>
-        </div>
+    </section>
+  );
+}
+
+/* ---------- Toolkit: two slow rows of tool names ---------- */
+export function Toolkit() {
+  return (
+    <section aria-label="Tools I use" className="overflow-hidden bg-char py-16 text-white md:py-20">
+      <div className={`${wrap} flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between`}>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink">Toolkit</p>
+        <p className="font-serif text-xl italic text-white/55">The tools I use day to day. Already have your own? I’ll learn them.</p>
+      </div>
+      <div className="mt-8 space-y-3 md:mt-10">
+        {site.tools.map((row, r) => (
+          <div key={r} className="flex">
+            <motion.div
+              className="flex w-max shrink-0"
+              animate={{ x: r ? ["-50%", "0%"] : ["0%", "-50%"] }}
+              transition={{ duration: 90, ease: "linear", repeat: Infinity }}
+            >
+              {[...row, ...row].map((t, j) => {
+                const logo = toolLogos[t];
+                return (
+                  <span
+                    key={j}
+                    aria-hidden={j >= row.length}
+                    style={{ "--brand": logo?.hex || "#e3b5b5" } as React.CSSProperties}
+                    className="font-cond flex shrink-0 items-center gap-3 px-5 text-4xl uppercase text-white/80 transition-colors duration-300 hover:text-[var(--brand)] md:gap-4 md:px-7 md:text-6xl"
+                  >
+                    {logo ? (
+                      <svg viewBox={logo.vb} aria-hidden className="size-[0.72em] shrink-0 fill-current" dangerouslySetInnerHTML={{ __html: logo.body }} />
+                    ) : (
+                      <Flower className="size-[0.5em] shrink-0 text-pink" />
+                    )}
+                    {t}
+                  </span>
+                );
+              })}
+            </motion.div>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -182,8 +290,8 @@ function Card({ p, active }: { p: Piece; active: boolean }) {
     else v.current.pause();
   }, [active]);
   return (
-    <div className="relative size-full overflow-hidden rounded-3xl bg-ink/5">
-      <Image src={p.image} alt={`${p.title}, ${p.client}`} fill sizes="(min-width: 768px) 22vw, 60vw" className="object-cover" />
+    <div className="relative size-full overflow-hidden rounded-3xl bg-ink/5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)] ring-1 ring-ink/10" aria-label={`${p.title}, ${p.client}`} role="img">
+      {p.image && <Image src={p.image} alt="" fill sizes="(min-width: 768px) 22vw, 60vw" className="object-cover" />}
       {p.video && <video ref={v} src={p.video} muted loop playsInline preload="none" className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${active ? "opacity-100" : "opacity-0"}`} />}
     </div>
   );
@@ -196,6 +304,16 @@ export function Work() {
   const go = (d: number) => setI((x) => (x + d + n) % n);
   const cur = items[i];
   const startX = useRef<number | null>(null);
+  // phones: bigger cards, packed a little closer so the neighbours still peek in from the sides
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = matchMedia("(max-width: 767px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const step = narrow ? 100 : 112;
   // remember each card's last offset so a card wrapping round the back jumps instead of sweeping across
   const prevD = useRef<number[]>([]);
   useEffect(() => {
@@ -222,7 +340,7 @@ export function Work() {
             latest work
           </motion.p>
           <motion.p {...reveal} className="max-w-md text-[15px] leading-relaxed text-ink/70">
-            A few recent pieces. Real photos, real clients, plus what I made with AI.
+            Social posts, ads, search, dashboards, automations and AI visuals: a cross-section of recent work.
           </motion.p>
         </div>
         <motion.h2 {...reveal} className="font-cond mt-10 text-right text-[16vw] uppercase leading-[0.85] md:pr-[8%] md:text-[8.4vw]">
@@ -232,7 +350,7 @@ export function Work() {
 
       {/* concave wall: centre card sits back (smaller, lower), outer cards come forward and turn in */}
       <div
-        className="relative mt-10 h-[104vw] touch-pan-y [perspective:1400px] md:h-[52vw] lg:h-[34vw]"
+        className="relative mt-10 h-[118vw] touch-pan-y [perspective:1400px] md:h-[52vw] lg:h-[40vw]"
         onPointerDown={(e) => (startX.current = e.clientX)}
         onPointerUp={(e) => {
           if (startX.current === null) return;
@@ -252,12 +370,12 @@ export function Work() {
               key={p.title}
               onClick={() => setI(j)}
               aria-label={p.title}
-              className={`absolute left-1/2 top-1/2 aspect-[3/4] h-[68%] origin-center md:h-[78%] outline-offset-4 ${d === 0 ? "cursor-default" : "cursor-pointer [&>div]:transition-[filter] [&>div]:duration-300 hover:[&>div]:brightness-110"}`}
+              className={`absolute left-1/2 top-1/2 aspect-[3/4] h-[76%] origin-center md:h-[78%] outline-offset-4 ${d === 0 ? "cursor-default" : "cursor-pointer [&>div]:transition-[filter] [&>div]:duration-300 hover:[&>div]:brightness-110"}`}
               animate={{
-                x: `calc(-50% + ${d * 112}%)`,
+                x: `calc(-50% + ${d * step}%)`,
                 y: `calc(-50% + ${ad === 0 ? 8 : -ad * 2}%)`,
                 rotateY: d * 22,
-                scale: 0.86 + ad * 0.12,
+                scale: 0.92 + ad * 0.07,
                 opacity: ad > 2 ? 0 : 1,
                 zIndex: 10 + ad,
               }}
@@ -282,9 +400,19 @@ export function Work() {
             <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M11 1l5 5-5 5M16 6H1" /></svg>
           </button>
         </div>
-        <motion.p key={cur.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-ink/50">
-          <span className="font-semibold text-ink">{cur.title}</span> · {cur.client} · {cur.category}
-        </motion.p>
+        <motion.div key={cur.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease }} className="max-w-md">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/45">{cur.category}</p>
+          <p className="font-cond mt-2 text-3xl uppercase leading-none">{cur.title}</p>
+          <p className="mt-2 text-sm text-ink/55">
+            {cur.client}
+            {cur.result && (
+              <>
+                {" · "}
+                <span className="text-ink">{cur.result}</span>
+              </>
+            )}
+          </p>
+        </motion.div>
       </div>
     </section>
   );
@@ -292,8 +420,11 @@ export function Work() {
 
 /* ---------- Case studies: every study on show, staggered photo cards; hover (or tap) wipes in the original ---------- */
 function CaseCard({ c, i }: { c: (typeof site.caseStudies)[number]; i: number }) {
-  const [orig, setOrig] = useState(false);
+  const [alt, setAlt] = useState(false); // hover on desktop, tap on phones
   const [name, place] = c.client.split(", ");
+  const { before, after, image, result } = c;
+  const photos = !!(before && after);
+  const state = alt ? "!translate-y-0 [clip-path:inset(0_0_0_0)]" : "";
   return (
     <motion.article
       initial={{ opacity: 0, y: 40 }}
@@ -303,23 +434,42 @@ function CaseCard({ c, i }: { c: (typeof site.caseStudies)[number]; i: number })
       className={`group w-[72vw] shrink-0 snap-center md:w-[44vw] lg:w-auto ${i === 1 ? "lg:mt-24" : ""}`}
     >
       <button
-        onClick={() => setOrig((o) => !o)}
-        onMouseLeave={() => setOrig(false)}
-        aria-label={`${orig ? "Show finished version" : "Show original photo"}: ${c.client}`}
-        className="relative block aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] bg-ink"
+        onClick={() => setAlt((o) => !o)}
+        onMouseLeave={() => setAlt(false)}
+        aria-label={photos ? `Compare with the original photo: ${c.client}` : `Show the result: ${c.client}`}
+        className="relative block aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] bg-ink text-left"
       >
-        <Image src={c.after} alt={`${c.client}, finished`} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
-        <div
-          className={`absolute inset-0 transition-[clip-path] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[clip-path:inset(0_0_0_0)] ${orig ? "[clip-path:inset(0_0_0_0)]" : "[clip-path:inset(0_100%_0_0)]"}`}
-        >
-          <Image src={c.before} alt={`${c.client}, original phone photo`} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover" />
-        </div>
-        <span className="absolute bottom-4 left-4 rounded-full bg-char/70 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
-          <span className={`group-hover:hidden ${orig ? "hidden" : ""}`}>Finished</span>
-          <span className={`hidden group-hover:inline ${orig ? "!inline" : ""}`}>Original</span>
-        </span>
+        {before && after ? (
+          <>
+            <Image src={after} alt={`${c.client}, finished`} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]" />
+            <div className={`absolute inset-0 [clip-path:inset(0_100%_0_0)] transition-[clip-path] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[clip-path:inset(0_0_0_0)] ${state}`}>
+              <Image src={before} alt={`${c.client}, original phone photo`} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover" />
+            </div>
+          </>
+        ) : image && result ? (
+          <>
+            <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
+              <Image src={image} alt={c.client} fill sizes="(min-width: 1024px) 28vw, 78vw" className="object-cover" />
+            </div>
+            <div className={`absolute inset-x-0 bottom-0 translate-y-full bg-char/95 p-6 text-white backdrop-blur-sm transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 md:p-7 ${state}`}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/50">{result.label}</p>
+              <p className="mt-2 flex items-baseline gap-3 font-cond uppercase leading-none">
+                <span className="text-3xl text-white/35 line-through decoration-1">{result.from}</span>
+                <span className="text-2xl text-white/35">→</span>
+                <span className="text-6xl text-pink">{result.to}</span>
+              </p>
+            </div>
+          </>
+        ) : null}
+        {photos && (
+          <span className="absolute left-4 top-4 rounded-full bg-char/75 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
+            <span className={`group-hover:hidden ${alt ? "hidden" : ""}`}>Finished</span>
+            <span className={`hidden group-hover:inline ${alt ? "!inline" : ""}`}>Original</span>
+          </span>
+        )}
       </button>
-      <div className="mt-5 flex items-baseline justify-between gap-4">
+      <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-pink">{c.field}</p>
+      <div className="mt-2 flex items-baseline justify-between gap-4">
         <h3 className="font-cond text-3xl uppercase leading-none md:text-4xl">{name}</h3>
         <p className="shrink-0 text-xs uppercase tracking-[0.18em] text-white/40">{place}</p>
       </div>
@@ -339,7 +489,7 @@ export function CaseStudy() {
             studies
           </motion.h2>
           <motion.div {...reveal} className="flex flex-col gap-5 md:items-end md:pb-3 md:text-right">
-            <p className="max-w-xs text-white/55">Real photos from real businesses, and what they became. Hover a photo to see the original.</p>
+            <p className="max-w-xs text-white/55">Three businesses, three different problems. Hover or tap a card to see what changed.</p>
             <Button href="#contact">Want something similar?</Button>
           </motion.div>
         </div>
@@ -376,7 +526,7 @@ export function Services() {
             together
           </motion.h2>
           <motion.p {...reveal} className="max-w-md text-ink/60 md:justify-self-end">
-            Monthly content, full social media support, or one-off AI and video projects. Every quote lists exactly what’s included.
+            Social media and content every month, paid ads that earn their budget, or one-off projects in SEO, AI, data and automation. Every quote is shaped around your business.
           </motion.p>
         </div>
 
@@ -411,7 +561,10 @@ export function Services() {
                   </li>
                 ))}
               </ul>
-              <p className="font-cond mt-auto pt-10 text-4xl uppercase">{s.price}</p>
+              <div className="mt-auto pt-10">
+                <p className="font-cond text-3xl uppercase leading-none">{s.term}</p>
+                <p className={`mt-2 text-xs ${i === 1 ? "text-ink/60" : "text-ink/45"}`}>Quoted for your business after a short chat.</p>
+              </div>
               <Button href="#contact" tone={i === 1 ? "ink" : "pink"} className="mt-5 w-full">
                 {s.cta}
               </Button>

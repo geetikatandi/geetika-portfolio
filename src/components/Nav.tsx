@@ -9,6 +9,7 @@ import Button from "./Button";
 const ease = [0.16, 1, 0.3, 1] as const;
 export const nav = [
   ["Work", "#work"],
+  ["Expertise", "#expertise"],
   ["Services", "#services"],
   ["About", "#about"],
   ["Contact", "#contact"],

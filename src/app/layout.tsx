@@ -10,7 +10,7 @@ const serif = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin
 
 export const metadata: Metadata = {
   title: `${site.fullName} · ${site.role}`,
-  description: "Social content, reels and AI-powered images and video for restaurants, brands and agencies. See my work and get in touch.",
+  description: "Social media, paid ads, SEO, content writing, AI images and video, and data and automation for businesses in any field. See my work and get in touch.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

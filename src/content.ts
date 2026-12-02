@@ -4,19 +4,20 @@
 export type Piece = {
   title: string;
   client: string;
-  category: "Social media" | "AI images" | "AI video" | "Video editing" | "Experiments" | "Business & digital";
+  category: "Social media" | "AI images" | "AI video" | "Video editing" | "Ads" | "SEO & writing" | "Data & automation" | "Experiments" | "Business & digital";
   what: string;
   did: string;
   tools: string;
-  image: string;
+  image?: string;
   video?: string;
+  result?: string; // one line under the carousel, e.g. "£4.10 per sale"
   placeholder: boolean;
 };
 
 export const site = {
   name: "Geetika",
   fullName: "Geetika Tandi",
-  role: "Digital Media & Content Specialist",
+  role: "Digital Marketing, Content & AI Specialist",
   year: "2026",
   email: "hello@geetikatandi.com", // PLACEHOLDER: set up on her domain
   instagram: "https://instagram.com", // PLACEHOLDER: @handle
@@ -31,36 +32,74 @@ export const site = {
     word: "CONTENT",
     // Headline option A from the plan
     pair: ["Real.", "Imagined."],
-    subline: "Social content and video edited from real footage, and AI images and video built from the real thing.",
-    badge: "SOCIAL CONTENT • REELS • AI VISUALS • ",
+    subline: "Social media, ads, SEO and AI-made content for businesses in any field, plus the data and automation that keep it running.",
+    badge: "SOCIAL • ADS • SEO • AI CONTENT • DATA • ",
     currently: "Currently creating content for a restaurant in London.",
   },
 
   bio: {
     lead: "I’m Geetika Tandi, a",
-    highlight: "Digital Media & Content Specialist",
-    rest: ". I help businesses create content that looks as good as they really are, with social media, video editing and AI-generated images and video. I currently run content for a",
+    highlight: "digital marketer and content specialist",
+    rest: ". I help businesses in any field get seen and grow: social media, paid ads, blogs and SEO, AI-made images and video, and the spreadsheets, dashboards and automations behind it all. Right now I run content for a",
     highlight2: "restaurant in London",
-    end: ", and I’m always testing new creative tools on real work.",
+    end: ", and I bring the same approach to shops, clinics, salons, startups and personal brands.",
   },
+
+  // who she works with, shown as one line under the bio
+  industries: ["Food & hospitality", "Retail & e-commerce", "Beauty & wellness", "Health & clinics", "Startups & tech", "Local services", "Personal brands", "Agencies"],
 
   statement: ["Real photos,", "made better", "with AI"],
 
-  // PLACEHOLDER: self-rated levels, confirm or remove
-  skills: [
-    { name: "Social content", detail: "Posts, carousels & captions", level: 90 },
-    { name: "Video editing", detail: "Hooks, pacing & captions", level: 85 },
-    { name: "AI images", detail: "Posters, menus & products", level: 92 },
-    { name: "AI video", detail: "Image-to-video & motion", level: 80 },
-    { name: "Content planning", detail: "Monthly plans & calendars", level: 88 },
-    { name: "Reporting", detail: "Excel trackers & summaries", level: 75 },
+  // Everything she covers. PLACEHOLDER: confirm the tool lists are ones she actually uses
+  expertise: [
+    {
+      name: "Social media",
+      line: "Strategy, content calendars, posting and community, so your pages stay active without you thinking about it.",
+      tools: ["Instagram", "TikTok", "LinkedIn", "Facebook", "Meta Business Suite"],
+      image: "/work/social.jpg",
+    },
+    {
+      name: "Paid ads",
+      line: "Meta and Google campaigns with clear goals, tested creative and a weekly look at what every pound brings back.",
+      tools: ["Meta Ads Manager", "Google Ads", "Pixel & conversion tracking"],
+      image: "/work/ads.jpg",
+    },
+    {
+      name: "Content & copy",
+      line: "Blog posts, captions, website copy, emails and video scripts, written to sound like you.",
+      tools: ["Google Docs", "Notion", "Canva", "CapCut"],
+      image: "/work/writing.jpg",
+      more: "#capabilities",
+    },
+    {
+      name: "SEO",
+      line: "Keyword research, on-page fixes and blog plans, so people find you on Google, not just on Instagram.",
+      tools: ["Search Console", "Google Analytics", "Semrush", "WordPress"],
+      image: "/work/seo.jpg",
+      more: "#capabilities",
+    },
+    {
+      name: "AI creative",
+      line: "Images and short videos made from your real products: campaign visuals, product shots and ads, without a weekly shoot.",
+      tools: ["ChatGPT", "Midjourney", "Runway", "Higgsfield"],
+      image: "/work/w431.jpg",
+      video: "/work/v431.mp4",
+      more: "#capabilities",
+    },
+    {
+      name: "Data & automation",
+      line: "Dashboards that show what’s working, and automations that take the repetitive admin off your plate.",
+      tools: ["Excel", "Google Sheets", "Tableau", "Zapier", "Make"],
+      image: "/work/data.jpg",
+      more: "#capabilities",
+    },
   ],
 
   // PLACEHOLDER: invented quotes, replace with real ones (ask Gifto’s first)
   testimonials: [
     { quote: "Our feed finally looks like the food tastes.", name: "Restaurant owner", place: "London" },
-    { quote: "Fast, organised and full of ideas every single month.", name: "Café manager", place: "Manchester" },
-    { quote: "She turned one product photo into a whole campaign.", name: "Brand founder", place: "Dubai" },
+    { quote: "Our ad costs dropped and bookings went up in the first month.", name: "Salon owner", place: "Manchester" },
+    { quote: "She built a dashboard that finally shows where our sales come from.", name: "Startup founder", place: "Dubai" },
   ],
 
   whatIDo: [
@@ -69,7 +108,91 @@ export const site = {
     { title: "Video editing", text: "Short-form edits that hook in the first second and look good with the sound off." },
   ],
 
+  // Everything a business might hire her for, grouped the way owners think about it.
+  // PLACEHOLDER: Geetika to remove anything she doesn't want to sell
+  capabilities: [
+    {
+      name: "Social media",
+      when: "When your pages are quiet, or eating your evenings.",
+      items: ["Strategy and monthly content calendars", "Posts, carousels, reels and stories", "Captions, hashtags and posting", "Comments, DMs and community", "Creator, influencer and UGC outreach", "Monthly analytics and insights"],
+    },
+    {
+      name: "Paid ads",
+      when: "When you’re boosting posts and hoping for the best.",
+      items: ["Meta ads (Facebook and Instagram)", "Google Search and Performance Max", "TikTok ads", "Retargeting and lookalike audiences", "Creative and copy A/B testing", "Pixel and conversion tracking setup", "Budget, ROAS and cost-per-sale reporting"],
+    },
+    {
+      name: "Search & SEO",
+      when: "When customers can’t find you on Google.",
+      items: ["SEO audits", "Keyword and competitor research", "On-page and technical fixes", "Local SEO and Google Business Profile", "Review strategy", "Blog and content plans"],
+    },
+    {
+      name: "Content & copy",
+      when: "When you know what to say but never get round to writing it.",
+      items: ["Blog articles and guides", "Website and landing-page copy", "Product and menu descriptions", "Newsletters and email copy", "Video scripts and captions", "Brand voice guides"],
+    },
+    {
+      name: "Email & CRM",
+      when: "When your customer list is sitting there doing nothing.",
+      items: ["Mailchimp and Klaviyo setup", "Welcome and abandoned-basket flows", "Regular newsletters", "Lead magnets and sign-up forms", "Customer segments and tagging", "HubSpot and CRM setup"],
+    },
+    {
+      name: "Websites",
+      when: "When the website is out of date, slow or hard to update.",
+      items: ["Sites on Shopify, WordPress, Wix and Squarespace", "Landing pages for campaigns", "Online shop and product setup", "Booking and enquiry forms", "Speed, mobile and UX fixes"],
+    },
+    {
+      name: "AI & creative",
+      when: "When you need fresh visuals every week without a photoshoot.",
+      items: ["AI product and food photography", "AI video, reels and motion", "Photo editing and retouching", "Custom GPT assistants for your team", "AI tools training for staff", "AI workflow audits"],
+    },
+    {
+      name: "Automation & ops",
+      when: "When the same admin eats hours every week.",
+      items: ["Zapier and Make workflows", "Enquiries straight into a CRM", "Booking reminders and review requests", "Invoice and admin automations", "Notion and ClickUp setups", "Processes written down as SOPs"],
+    },
+    {
+      name: "Data & analytics",
+      when: "When you’re not sure what’s actually working.",
+      items: ["GA4 and Tag Manager setup", "Dashboards in Looker Studio, Tableau and Power BI", "Excel and Sheets trackers and models", "Sales and marketing reports", "Market and competitor research", "KPI tracking"],
+    },
+    {
+      name: "Brand & design",
+      when: "When everything looks a little different everywhere.",
+      items: ["Canva brand kits and templates", "Social media templates", "Menus, posters and flyers", "Pitch decks and presentations", "Simple brand guidelines"],
+    },
+  ],
+
+  // PLACEHOLDER: confirm she's comfortable with each of these
+  tools: [
+    ["Instagram", "TikTok", "LinkedIn", "Pinterest", "Meta Ads Manager", "Google Ads", "TikTok Ads", "Google Analytics 4", "Tag Manager", "Search Console", "Semrush", "Ahrefs", "Google Business Profile", "Looker Studio", "Tableau", "Power BI", "Excel", "Google Sheets", "HubSpot", "Mailchimp"],
+    ["Klaviyo", "Shopify", "WordPress", "Wix", "Squarespace", "Webflow", "Canva", "CapCut", "Premiere Pro", "Lightroom", "ChatGPT", "Claude", "Midjourney", "Runway", "Higgsfield", "ElevenLabs", "Zapier", "Make", "Notion", "ClickUp"],
+  ],
+
+  // A cross-section of everything she does. PLACEHOLDER: clients and numbers are stand-ins
   work: [
+    {
+      title: "Instagram, run end to end",
+      client: "Gifto’s, London",
+      category: "Social media",
+      what: "The restaurant’s whole Instagram: plan, posts, reels, captions and replies.",
+      did: "Built a monthly plan around the menu, shot and edited on site, posted on schedule.",
+      tools: "Meta Business Suite · CapCut · Canva",
+      image: "/work/social.jpg",
+      result: "Reach up 38% in three months",
+      placeholder: true,
+    },
+    {
+      title: "New-season launch on Meta ads",
+      client: "Rack & Thread, Manchester",
+      category: "Ads",
+      what: "A local campaign for a fashion boutique’s new collection: shop visits and online orders, not just likes.",
+      did: "Wrote and designed the ads, set tight local targeting, tested three versions.",
+      tools: "Meta Ads Manager · Canva",
+      image: "/work/ads.jpg",
+      result: "£4.10 per sale, down from £18",
+      placeholder: true,
+    },
     {
       title: "Dessert plate, phone photo to poster",
       client: "Gifto’s, London",
@@ -78,27 +201,29 @@ export const site = {
       did: "Relit the plate, deepened the shadows and styled it for print and Instagram.",
       tools: "Higgsfield · Canva",
       image: "/work/w999.jpg",
+      result: "Used on the menu, the window and Instagram",
       placeholder: true,
     },
     {
-      title: "Pour-over, morning reel",
-      client: "Gifto’s, London",
-      category: "Video editing",
-      what: "A 15-second reel cut from the café’s own phone footage.",
-      did: "Hooked in the first second, captioned for sound off, cut to the pour.",
-      tools: "CapCut",
-      image: "/work/w1060.jpg",
-      video: "/work/v1060.mp4",
+      title: "Ranking a clinic on Google",
+      client: "Northside Physio, Leeds",
+      category: "SEO & writing",
+      what: "Local SEO so people searching for help nearby find the clinic first.",
+      did: "Keyword research, rewrote the service pages, fixed the basics, set a blog plan.",
+      tools: "Search Console · Semrush · WordPress",
+      image: "/work/seo.jpg",
+      result: "980 visits a month from Google, up from 310",
       placeholder: true,
     },
     {
-      title: "Cookie box carousel",
-      client: "Gifto’s, London",
-      category: "Social media",
-      what: "A five-slide carousel for the new cookie box, with caption.",
-      did: "Planned the slides, wrote the copy and designed it to fit the feed.",
-      tools: "Canva · ChatGPT",
-      image: "/work/w835.jpg",
+      title: "Weekly sales dashboard",
+      client: "Crumb & Co, Manchester",
+      category: "Data & automation",
+      what: "One screen that shows what sold, where it came from and what to do next.",
+      did: "Cleaned the till and online-order exports in Excel, built the dashboard in Tableau.",
+      tools: "Excel · Tableau",
+      image: "/work/data.jpg",
+      result: "One weekly view instead of four spreadsheets",
       placeholder: true,
     },
     {
@@ -110,83 +235,91 @@ export const site = {
       tools: "Google Flow · Higgsfield",
       image: "/work/w431.jpg",
       video: "/work/v431.mp4",
+      result: "One photo, a week of stories",
       placeholder: true,
     },
     {
-      title: "Tea steam, 10-second ad",
-      client: "Personal project",
-      category: "Experiments",
-      what: "Can AI turn one still photo into a usable ad?",
-      did: "Built the ad from a single image: motion, text and pacing.",
-      tools: "Higgsfield · CapCut",
-      image: "/work/w225.jpg",
-      video: "/work/v225.mp4",
+      title: "Blog series for a café",
+      client: "Corner Café, Bristol",
+      category: "SEO & writing",
+      what: "Monthly articles that bring in search traffic and sound like the owner.",
+      did: "Picked topics people actually search for, wrote and optimised each post.",
+      tools: "Semrush · Google Docs · WordPress",
+      image: "/work/writing.jpg",
+      result: "Page one for “café loyalty ideas”",
       placeholder: true,
     },
     {
-      title: "Honey jar product shot",
-      client: "Personal project",
-      category: "Experiments",
-      what: "A product test: one jar, styled for a premium campaign.",
-      did: "Restyled the light and backdrop to match a premium brand look.",
-      tools: "ChatGPT · Higgsfield",
-      image: "/work/w312.jpg",
+      title: "Enquiry-to-booking automation",
+      client: "Northside Physio, Leeds",
+      category: "Data & automation",
+      what: "Every website enquiry logged, answered and followed up without anyone typing.",
+      did: "Connected the form, sheet, email and WhatsApp so the team only handles bookings.",
+      tools: "Zapier · Google Sheets · Gmail",
+      image: "/work/automation.jpg",
+      result: "About 6 hours of admin saved every week",
       placeholder: true,
     },
   ] satisfies Piece[],
+
+  // the four prints in the "Real photos, made better with AI" section
+  statementImages: ["/work/w1060.jpg", "/work/w431.jpg", "/work/w835.jpg", "/work/w999.jpg"],
 
   caseRing: "WHERE REAL PHOTOS MEET IMAGINATION  •  AND CONTENT BECOMES CRAVING  •  ",
   // PLACEHOLDER: all case studies below use stand-in images and numbers until the real ones arrive
   caseStudies: [
     {
       client: "Gifto’s, London",
+      field: "Restaurant · social & AI content",
       teaser: "Phone photos from the kitchen, turned into posters, reels and menu visuals every week.",
       before: "/work/case1b-before.jpg",
       after: "/work/case1b.jpg",
     },
     {
-      client: "Crumb & Co, Manchester",
-      teaser: "One overhead photo became a launch carousel, a story set and two short ads.",
-      before: "/work/case2-before.jpg",
-      after: "/work/case2.jpg",
+      client: "Rack & Thread, Manchester",
+      field: "Fashion boutique · Meta ads",
+      teaser: "Boosted posts swapped for a proper launch campaign: tested creative and tight local targeting.",
+      image: "/work/ads.jpg",
+      result: { label: "Cost per sale", from: "£18", to: "£4.10" },
     },
     {
-      client: "Saffron Room, Dubai",
-      teaser: "Dim, mixed-light photos cleaned up and restyled into one consistent menu look.",
-      before: "/work/case3-before.jpg",
-      after: "/work/case3.jpg",
+      client: "Northside Physio, Leeds",
+      field: "Clinic · SEO & blog",
+      teaser: "Service pages rewritten and a monthly blog plan, so local searches find them first.",
+      image: "/work/seo.jpg",
+      result: { label: "Visits from Google / month", from: "310", to: "980" },
     },
   ],
 
   // one sentence, verbs set in the display face
   process: [
-    ["Each month I ", "look", " at what your customers love, "],
-    ["", "plan", " it around your best dishes and moments, "],
-    ["", "make", " it from your real photos, then "],
-    ["", "improve", " whatever worked."],
+    ["Each month I ", "look", " at your numbers and what your customers care about, "],
+    ["", "plan", " around your best products and moments, "],
+    ["", "make", " the posts, ads, pages and visuals, then "],
+    ["", "improve", " whatever the data says worked."],
   ] as [string, string, string][],
 
-  // Prices from the Foundation Kit (UK ranges). PLACEHOLDER: confirm before launch
+  // No public prices: each card says how it works, the quote comes after a chat
   services: [
     {
-      name: "Content Creation",
-      line: "A monthly batch of ready-to-post content. You post it.",
-      includes: ["8 posts or carousels", "4 reels", "Captions for everything"],
-      price: "from £350/month",
+      name: "Social & Content",
+      line: "Your social media, planned, made and posted for you.",
+      includes: ["Monthly content plan", "12 posts, carousels or reels", "Captions and community replies", "Posting on 1–2 platforms", "Monthly results summary"],
+      term: "Monthly",
       cta: "Get started",
     },
     {
-      name: "Social Media & Content",
-      line: "I plan it, make it and post it for you.",
-      includes: ["Everything in Content Creation", "Monthly content plan", "Posting on 1–2 platforms", "Monthly summary"],
-      price: "from £550/month",
+      name: "Ads & Growth",
+      line: "Paid campaigns that earn back their budget.",
+      includes: ["Meta and/or Google ads setup", "Ad creative and copy", "Audience and A/B testing", "Weekly optimisation", "Monthly report in plain English"],
+      term: "Monthly, plus ad spend",
       cta: "Get started",
     },
     {
-      name: "AI Media & Creative",
-      line: "Project or white-label work for brands and agencies.",
-      includes: ["AI campaign visuals", "Image-to-video clips", "Product or menu imagery", "Reel editing"],
-      price: "from £150/project",
+      name: "SEO, AI & Systems",
+      line: "One-off projects that make the business run better.",
+      includes: ["SEO audit and blog posts", "AI visuals and short videos", "Excel or Tableau dashboards", "Workflow automations"],
+      term: "Per project",
       cta: "Tell me about your project",
     },
   ],
@@ -197,7 +330,7 @@ export const site = {
     facts: [
       ["Background", "BBA"],
       ["Currently", "Content for a London restaurant"],
-      ["Works with", "Restaurants, consumer brands, agencies"],
+      ["Works with", "Businesses of any size, in any field"],
       ["Works", "Remotely, in English"],
     ],
   },
