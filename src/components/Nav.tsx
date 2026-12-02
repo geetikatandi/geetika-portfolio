@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { site } from "@/content";
@@ -7,20 +9,21 @@ import { Flower } from "./Ornaments";
 import Button from "./Button";
 
 const ease = [0.16, 1, 0.3, 1] as const;
+// "/#x" = a section on the home page; "/x" = its own page
 export const nav = [
-  ["Work", "#work"],
-  ["Expertise", "#expertise"],
-  ["Services", "#services"],
-  ["About", "#about"],
-  ["Contact", "#contact"],
+  ["Work", "/#work"],
+  ["Expertise", "/#expertise"],
+  ["Services", "/#services"],
+  ["Blog", "/blog"],
+  ["Contact", "/contact"],
 ];
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <a href="#top" className={`group flex items-center gap-2 ${className}`}>
+    <Link href="/" className={`group flex items-center gap-2 ${className}`}>
       <Flower className="size-7 text-pink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[72deg]" />
       <span className="font-cond text-2xl uppercase tracking-wide">{site.name}</span>
-    </a>
+    </Link>
   );
 }
 
@@ -34,7 +37,23 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const lenis = useLenis();
 
-  const [active, setActive] = useState("");
+  const [section, setSection] = useState("");
+  const path = usePathname();
+  const active = path === "/" ? section : path.startsWith("/blog") ? "/blog" : path;
+
+  // close the menu whenever the page changes
+  useEffect(() => setOpen(false), [path]);
+
+  // on the home page, glide to the section instead of jumping
+  const go = (e: React.MouseEvent, href: string) => {
+    if (!href.startsWith("/#") || path !== "/") return; // other pages: normal navigation
+    e.preventDefault();
+    setOpen(false);
+    setTimeout(() => {
+      if (lenis) lenis.scrollTo(href.slice(1), { offset: -70 });
+      else document.querySelector(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
+    }, 80);
+  };
 
   // deliberate hide/show: only after a sustained scroll in one direction, never on jitter
   useEffect(() => {
@@ -44,7 +63,8 @@ export default function Nav() {
       const y = window.scrollY;
       const dy = y - last;
       last = y;
-      setSolid(y > window.innerHeight * 0.85);
+      // home: solid once past the hero; other pages have no hero, so turn solid almost straight away
+      setSolid(y > (path === "/" ? window.innerHeight * 0.85 : 60));
       if (y < window.innerHeight * 0.6) {
         setHidden(false);
         travel = 0;
@@ -57,13 +77,13 @@ export default function Nav() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [path]);
 
-  // which section is on screen
+  // which home-page section is on screen
   useEffect(() => {
-    const ids = nav.map(([, h]) => h.slice(1));
+    const ids = nav.filter(([, h]) => h.startsWith("/#")).map(([, h]) => h.slice(2));
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive("#" + e.target.id)),
+      (entries) => entries.forEach((e) => e.isIntersecting && setSection("/#" + e.target.id)),
       { rootMargin: "-45% 0px -50% 0px" },
     );
     ids.forEach((id) => {
@@ -71,7 +91,7 @@ export default function Nav() {
       if (el) io.observe(el);
     });
     return () => io.disconnect();
-  }, []);
+  }, [path]);
 
   useEffect(() => {
     if (open) lenis?.stop();
@@ -96,16 +116,16 @@ export default function Nav() {
           <Logo />
           <nav className="hidden gap-10 text-[15px] uppercase md:flex">
             {nav.map(([l, href]) => (
-              <a key={href} href={href} className={`group relative transition-colors duration-300 hover:text-pink ${active === href ? "text-pink" : ""}`}>
+              <Link key={href} href={href} onClick={(e) => go(e, href)} className={`group relative transition-colors duration-300 hover:text-pink ${active === href ? "text-pink" : ""}`}>
                 {l}
                 <span
                   className={`absolute -bottom-1 left-0 h-px w-full origin-left bg-pink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${active === href ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
                 />
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <Button href="#contact" size="sm" className="max-md:hidden">
+            <Button href="/contact" size="sm" className="max-md:hidden">
               Work with me
             </Button>
             <button
@@ -142,39 +162,20 @@ export default function Nav() {
           >
             <nav className="flex flex-col gap-2">
               {nav.map(([l, href], i) => (
-                <motion.a
-                  key={href}
-                  href={href}
-                  onClick={(e) => {
-                    // close first (unlocks scrolling), then glide to the section
-                    e.preventDefault();
-                    setOpen(false);
-                    setTimeout(() => {
-                      if (lenis) lenis.scrollTo(href, { offset: -70 });
-                      else document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-                    }, 80);
-                  }}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 + i * 0.06, ease }}
-                  className="font-cond flex items-center justify-between border-b border-white/10 py-3 text-6xl uppercase"
-                >
-                  {l}
-                  <Flower className="size-6 text-pink" />
-                </motion.a>
+                <motion.div key={href} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15 + i * 0.06, ease }}>
+                  <Link
+                    href={href}
+                    onClick={(e) => go(e, href)}
+                    className={`font-cond flex items-center justify-between border-b border-white/10 py-3 text-6xl uppercase ${active === href ? "text-pink" : ""}`}
+                  >
+                    {l}
+                    <Flower className="size-6 text-pink" />
+                  </Link>
+                </motion.div>
               ))}
             </nav>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} className="flex flex-col items-start gap-6 text-white/60">
-              <Button
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setOpen(false);
-                  setTimeout(() => (lenis ? lenis.scrollTo("#contact", { offset: -70 }) : document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })), 80);
-                }}
-              >
-                Work with me
-              </Button>
+              <Button href="/contact">Work with me</Button>
               <div>
               <p>{site.role}</p>
               <a href={`mailto:${site.email}`} className="mt-1 block text-white">

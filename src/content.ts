@@ -22,6 +22,9 @@ export const site = {
   email: "hello@geetikatandi.com", // PLACEHOLDER: set up on her domain
   instagram: "https://instagram.com", // PLACEHOLDER: @handle
   linkedin: "https://linkedin.com", // PLACEHOLDER: /in/handle
+  whatsapp: "https://wa.me/440000000000", // PLACEHOLDER: her WhatsApp number
+  callLink: "https://cal.com", // PLACEHOLDER: Calendly / Cal.com link for a free 20-minute call
+  availability: "Booking new projects from January", // PLACEHOLDER: keep current
   // PLACEHOLDER images (Lorem Picsum / Unsplash). Swap for the final shoot
   heroImage: "/hero-geetika.v2.webp", // tablets + phones
   heroImageDesktop: "/hero-geetika-desktop.webp",

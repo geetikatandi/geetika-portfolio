@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useScroll, useTransform } from "motion/react";
 import { site, type Piece } from "@/content";
@@ -490,7 +491,7 @@ export function CaseStudy() {
           </motion.h2>
           <motion.div {...reveal} className="flex flex-col gap-5 md:items-end md:pb-3 md:text-right">
             <p className="max-w-xs text-white/55">Three businesses, three different problems. Hover or tap a card to see what changed.</p>
-            <Button href="#contact">Want something similar?</Button>
+            <Button href="/contact">Want something similar?</Button>
           </motion.div>
         </div>
       </div>
@@ -565,7 +566,7 @@ export function Services() {
                 <p className="font-cond text-3xl uppercase leading-none">{s.term}</p>
                 <p className={`mt-2 text-xs ${i === 1 ? "text-ink/60" : "text-ink/45"}`}>Quoted for your business after a short chat.</p>
               </div>
-              <Button href="#contact" tone={i === 1 ? "ink" : "pink"} className="mt-5 w-full">
+              <Button href="/contact" tone={i === 1 ? "ink" : "pink"} className="mt-5 w-full">
                 {s.cta}
               </Button>
             </motion.article>
@@ -689,9 +690,9 @@ export function Footer() {
         <div className="relative z-20 flex flex-col gap-8 md:items-end md:text-right">
           <nav className="flex flex-col gap-3 text-2xl uppercase">
             {nav.map(([l, h]) => (
-              <a key={h} href={h} className="transition-[color,translate] duration-300 hover:-translate-x-1.5 hover:text-pink max-md:hover:translate-x-1.5">
+              <Link key={h} href={h} className="transition-[color,translate] duration-300 hover:-translate-x-1.5 hover:text-pink max-md:hover:translate-x-1.5">
                 {l}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="relative flex gap-2">

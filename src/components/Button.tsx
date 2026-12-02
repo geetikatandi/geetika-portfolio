@@ -1,6 +1,9 @@
 "use client";
 import { useRef } from "react";
+import Link from "next/link";
 import { motion, useMotionValue, useSpring } from "motion/react";
+
+const MotionLink = motion.create(Link);
 
 const tones = {
   pink: "bg-pink text-ink hover:bg-white",
@@ -30,6 +33,7 @@ export default function Button({
   onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
+  const A = href.startsWith("/") ? MotionLink : motion.a; // internal pages navigate without a reload
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 260, damping: 18, mass: 0.4 });
@@ -38,7 +42,7 @@ export default function Button({
   const pad = size === "sm" ? "px-4 py-2.5 text-[11px]" : "px-7 py-4 text-xs";
 
   return (
-    <motion.a
+    <A
       ref={ref}
       href={href}
       onClick={onClick}
@@ -64,6 +68,6 @@ export default function Button({
           {children}
         </span>
       </span>
-    </motion.a>
+    </A>
   );
 }
