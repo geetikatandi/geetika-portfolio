@@ -1,1 +1,1 @@
-export { default, alt, size, contentType, generateStaticParams } from "./opengraph-image";
+export { default, size, contentType, generateStaticParams, generateImageMetadata } from "./opengraph-image";

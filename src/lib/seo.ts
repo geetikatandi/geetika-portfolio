@@ -1,7 +1,12 @@
 import { site } from "@/content";
 
-// PLACEHOLDER: set NEXT_PUBLIC_SITE_URL to the real domain before launch
-export const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://geetikatandi.com").replace(/\/$/, "");
+// Absolute URLs for metadata, share images and structured data:
+//   production → NEXT_PUBLIC_SITE_URL (PLACEHOLDER: set to the real domain before launch),
+//                else the Vercel production URL, else the placeholder domain
+//   development → the local server, so share images and the logo load while testing
+const prodUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://geetikatandi.com");
+export const baseUrl = (process.env.NODE_ENV === "development" ? `http://localhost:${process.env.PORT ?? 3000}` : prodUrl).replace(/\/$/, "");
+export const logo = { square: "/logo-square.png", wordmark: "/logo.png" };
 export const abs = (path = "/") => `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 
 export const description =
@@ -35,6 +40,7 @@ export const website = {
   description,
   inLanguage: "en-GB",
   publisher: { "@id": person["@id"] },
+  image: abs(logo.square),
 };
 
 /** Serialise JSON-LD safely for a <script> tag. */

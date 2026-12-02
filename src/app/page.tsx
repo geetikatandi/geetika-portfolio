@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import { site } from "@/content";
-import { abs, ld, person } from "@/lib/seo";
+import { abs, ld, logo, person } from "@/lib/seo";
 import { About, Capabilities, CaseStudy, Services, Skills, Statement, Testimonials, Toolkit, Work } from "@/components/Sections";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -16,6 +16,7 @@ const jsonLd = {
       name: `${site.fullName} · Digital Marketing`,
       url: abs("/"),
       image: abs(site.heroImageDesktop),
+      logo: { "@type": "ImageObject", url: abs(logo.square), width: 512, height: 512 },
       email: site.email,
       founder: { "@id": person["@id"] },
       areaServed: [{ "@type": "City", name: "London" }, { "@type": "Country", name: "United Kingdom" }, "Worldwide (remote)"],

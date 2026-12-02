@@ -15,6 +15,10 @@ const asset = (f: string) => readFileSync(join(process.cwd(), "assets/og", f));
 const uri = (buf: Buffer, mime: string) => `data:${mime};base64,${buf.toString("base64")}`;
 export const portraitUri = () => uri(asset("portrait.png"), "image/png");
 export const footerPortraitUri = () => uri(asset("portrait-footer.png"), "image/png");
+export const badgeUri = () => uri(readFileSync(join(process.cwd(), "public", "logo-badge.png")), "image/png");
+
+// The address printed on the cards is always the public one, never localhost.
+export const displayDomain = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://geetikatandi.com").replace(/^https?:\/\//, "").replace(/\/$/, "");
 export const blogImageUri = (file: string) => uri(readFileSync(join(process.cwd(), "public/blog", file)), file.endsWith(".png") ? "image/png" : "image/jpeg");
 
 export function ogFonts() {

@@ -1,6 +1,5 @@
 import { site } from "@/content";
-import { baseUrl } from "@/lib/seo";
-import { C, FlowerMark, ogSize, ogType, portraitUri, render } from "@/lib/og";
+import { C, FlowerMark, displayDomain, ogSize, ogType, portraitUri, render } from "@/lib/og";
 
 export const alt = "Geetika Tandi, digital marketer, content and AI specialist in London: social media, paid ads, SEO, content, email, websites, AI, automation, data and brand";
 export const size = ogSize;
@@ -41,7 +40,7 @@ export default function Image() {
 
       <div style={{ position: "absolute", right: 56, bottom: 44, width: 300, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
         <div style={{ fontFamily: "Serif", fontStyle: "italic", fontSize: 30, lineHeight: 1.15, color: C.white, textAlign: "right" }}>Digital marketer, content and AI specialist</div>
-        <div style={{ fontFamily: "Cond", fontSize: 22, letterSpacing: 1, textTransform: "uppercase", color: C.muted }}>{baseUrl.replace(/^https?:\/\//, "")}</div>
+        <div style={{ fontFamily: "Cond", fontSize: 22, letterSpacing: 1, textTransform: "uppercase", color: C.muted }}>{displayDomain}</div>
       </div>
     </div>,
   );
