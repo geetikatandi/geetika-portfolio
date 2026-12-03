@@ -20,6 +20,8 @@ export const site = {
   role: "Digital Marketing, Content & AI Specialist",
   year: "2026",
   email: "geetikatandi67@gmail.com",
+  // Web3Forms public access key: contact form messages go to the email above. Safe to keep in code.
+  formKey: "0685a64a-b9d7-4fda-8752-8d0114a3be5f",
   instagram: "https://instagram.com", // PLACEHOLDER: @handle
   linkedin: "https://linkedin.com", // PLACEHOLDER: /in/handle
   whatsapp: "https://wa.me/440000000000", // PLACEHOLDER: her WhatsApp number
