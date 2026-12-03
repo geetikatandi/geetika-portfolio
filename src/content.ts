@@ -19,7 +19,7 @@ export const site = {
   fullName: "Geetika Tandi",
   role: "Digital Marketing, Content & AI Specialist",
   year: "2026",
-  email: "hello@geetikatandi.com", // PLACEHOLDER: set up on her domain
+  email: "geetikatandi67@gmail.com",
   instagram: "https://instagram.com", // PLACEHOLDER: @handle
   linkedin: "https://linkedin.com", // PLACEHOLDER: /in/handle
   whatsapp: "https://wa.me/440000000000", // PLACEHOLDER: her WhatsApp number
